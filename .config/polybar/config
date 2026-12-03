@@ -1,0 +1,351 @@
+;==========================================================
+;  ░█▀█░█▀▀░█▀█░█▀█░░░█▀▀░█▀▄░▀█▀░█▀▄
+;  ░█░█░█▀▀░█░█░█░█░░░█░█░█▀▄░░█░░█░█
+;  ░▀░▀░▀▀▀░▀▀▀░▀░▀░░░▀▀▀░▀░▀░▀▀▀░▀▀░
+;  polybar · bspwm · Hack Nerd Font · wake up, samurai
+;==========================================================
+
+[colors]
+background = #f00a0612
+bg-alt     = #140a22
+bg-hi      = #24123a
+foreground = #e0d7ff
+fg-alt     = #8a7bb0
+dim        = #3f3159
+purple     = #b026ff
+magenta    = #ff2a6d
+cyan       = #05d9e8
+yellow     = #f9f002
+green      = #39ff14
+orange     = #ff9e00
+black      = #0a0612
+
+;==========================================================
+[bar/parrot]
+width    = 100%
+height   = 30
+offset-x = 0
+offset-y = 0
+radius   = 0
+fixed-center = true
+
+background = ${colors.background}
+foreground = ${colors.foreground}
+
+; linea neon bajo toda la barra
+border-bottom-size  = 2
+border-bottom-color = ${colors.purple}
+
+line-size  = 2
+line-color = ${colors.magenta}
+
+; bloques pegados, sin huecos
+padding-left  = 0
+padding-right = 0
+module-margin-left  = 0
+module-margin-right = 0
+
+; todo monoespaciado, como una terminal
+font-0 = Hack Nerd Font Mono:size=10;3
+font-1 = Hack Nerd Font Mono:size=14;4
+; prompts de los escritorios, en negrita
+font-2 = Hack Nerd Font Mono:style=Bold:size=12;3
+
+modules-left   = logo bspwm xwindow cursor
+modules-center = hackthebox target ethernet
+modules-right  = netspeed cpu memory uptime date powermenu
+
+tray-position   = right
+tray-padding    = 3
+tray-background = ${colors.bg-alt}
+
+wm-restack = bspwm
+enable-ipc = true
+
+cursor-click  = pointer
+cursor-scroll = ns-resize
+
+;==========================================================
+;  IZQUIERDA
+;==========================================================
+; logo con efecto glitch (cada ~5 s se "rompe" un instante)
+[module/logo]
+type = custom/script
+tail = true
+exec = while true; do echo "%{F#0a0612}%{F-} %{F#0a0612}PARROT%{F-}%{F#b026ff}//%{F-}%{F#0a0612}OS%{F-}"; sleep 5; echo "%{F#05d9e8}%{F-} %{F#0a0612}P4RR0T%{F-}%{F#f9f002}//%{F-}%{F#0a0612}0S%{F-}"; sleep 0.12; echo "%{F#f9f002}▓%{F-} %{F#0a0612}PΛ%{F-}%{F#05d9e8}█%{F-}%{F#0a0612}R0T%{F-}%{F#05d9e8}▚▞%{F-}%{F#0a0612}OS%{F-}"; sleep 0.09; echo "%{F#05d9e8}%{F-} %{F#0a0612}P4RR0T%{F-}%{F#f9f002}//%{F-}%{F#0a0612}0S%{F-}"; sleep 0.08; done
+format-background = ${colors.magenta}
+format-padding    = 2
+click-left = rofi -show drun &
+
+;----------------------------------------------------------
+;  ESPACIOS DE TRABAJO: mini prompts de terminal, siempre los 9
+;   activo   -> >█  (prompt con cursor, magenta/cian + raya)
+;   con apps -> >_  (cada escritorio con su neon)
+;   vacio    ->  _  (apagado)
+;   urgente  -> !_  (fondo magenta)
+;  todos miden 2 caracteres, asi nada se mueve
+;   vale para escritorios llamados 1..9 o I..IX
+;----------------------------------------------------------
+[module/bspwm]
+type = internal/bspwm
+pin-workspaces = true
+enable-click   = true
+enable-scroll  = true
+fuzzy-match    = false
+
+ws-icon-0 = 1;%{F#39ff14}>_%{F-}
+ws-icon-1 = I;%{F#39ff14}>_%{F-}
+ws-icon-2 = 2;%{F#ff9e00}>_%{F-}
+ws-icon-3 = II;%{F#ff9e00}>_%{F-}
+ws-icon-4 = 3;%{F#05d9e8}>_%{F-}
+ws-icon-5 = III;%{F#05d9e8}>_%{F-}
+ws-icon-6 = 4;%{F#f9f002}>_%{F-}
+ws-icon-7 = IV;%{F#f9f002}>_%{F-}
+ws-icon-8 = 5;%{F#ff2a6d}>_%{F-}
+ws-icon-9 = V;%{F#ff2a6d}>_%{F-}
+ws-icon-10 = 6;%{F#b026ff}>_%{F-}
+ws-icon-11 = VI;%{F#b026ff}>_%{F-}
+ws-icon-12 = 7;%{F#05d9e8}>_%{F-}
+ws-icon-13 = VII;%{F#05d9e8}>_%{F-}
+ws-icon-14 = 8;%{F#ff2a6d}>_%{F-}
+ws-icon-15 = VIII;%{F#ff2a6d}>_%{F-}
+ws-icon-16 = 9;%{F#8a7bb0}>_%{F-}
+ws-icon-17 = IX;%{F#8a7bb0}>_%{F-}
+ws-icon-18 = 10;%{F#b026ff}>_%{F-}
+ws-icon-19 = X;%{F#b026ff}>_%{F-}
+ws-icon-default = >_
+
+format = <label-state> <label-mode>
+format-background = ${colors.bg-alt}
+format-padding    = 1
+
+; activo: celda iluminada + raya magenta
+label-focused            = "%{F#ff2a6d}>%{F#05d9e8}█%{F-}"
+label-focused-font       = 3
+label-focused-background = ${colors.bg-hi}
+label-focused-underline  = ${colors.magenta}
+label-focused-padding    = 2
+
+label-occupied            = %icon%
+label-occupied-font       = 3
+label-occupied-foreground = ${colors.foreground}
+label-occupied-padding    = 2
+
+label-empty            = " _"
+label-empty-font       = 3
+label-empty-foreground = ${colors.dim}
+label-empty-padding    = 2
+
+label-urgent            = !_
+label-urgent-font       = 3
+label-urgent-foreground = ${colors.black}
+label-urgent-background = ${colors.magenta}
+label-urgent-underline  = ${colors.yellow}
+label-urgent-padding    = 2
+
+label-dimmed-focused-background = ${colors.bg-hi}
+
+label-monocle    = " %{F#f9f002}[M]%{F-} "
+label-fullscreen = " %{F#f9f002}[F]%{F-} "
+label-floating   = " %{F#05d9e8}[~]%{F-} "
+label-locked     = " %{F#ff2a6d}[L]%{F-} "
+label-tiled      =
+
+;----------------------------------------------------------
+[module/xwindow]
+type = internal/xwindow
+format-prefix = "%{F#ff2a6d}❯%{F-} "
+format-padding = 2
+label = %title:0:40:...%
+label-foreground = ${colors.fg-alt}
+label-empty = %{F#3f3159}~%{F-}
+
+; cursor de terminal parpadeando
+[module/cursor]
+type = custom/script
+tail = true
+exec = while true; do echo "%{F#05d9e8}█%{F-}"; sleep 0.6; echo " "; sleep 0.6; done
+
+;==========================================================
+;  CENTRO: modo hacking
+;==========================================================
+[module/hackthebox]
+type = custom/script
+interval = 2
+exec = /home/avivyap/.config/bin/ip_hackthebox.sh
+format-prefix = "%{F#39ff14}VPN%{F-}%{F#3f3159}//%{F-} "
+format-background = ${colors.bg-alt}
+format-underline  = ${colors.green}
+format-padding    = 2
+
+; maquina victima -> se fija con settarget / cleartarget
+[module/target]
+type = custom/script
+interval = 2
+exec = t=$(cat /home/avivyap/.config/bin/target 2>/dev/null); if [ -n "$t" ]; then echo "%{F#ff2a6d}%{F-} %{F#ff2a6d}TARGET%{F-}%{F#3f3159}//%{F-} %{F#f9f002}$t%{F-}"; else echo "%{F#3f3159} NO_TARGET%{F-}"; fi
+format-background = ${colors.bg-hi}
+format-underline  = ${colors.magenta}
+format-padding    = 2
+
+[module/ethernet]
+type = custom/script
+interval = 2
+exec = /home/avivyap/.config/bin/ethernet.sh
+format-prefix = "%{F#05d9e8}ETH%{F-}%{F#3f3159}//%{F-} "
+format-background = ${colors.bg-alt}
+format-underline  = ${colors.cyan}
+format-padding    = 2
+
+[module/whoami]
+type = custom/script
+interval = 60
+exec = /home/avivyap/.config/bin/usuario.sh
+format-background = ${colors.bg-alt}
+format-underline  = ${colors.purple}
+format-padding    = 2
+
+;==========================================================
+;  DERECHA: telemetria
+;==========================================================
+[module/netspeed]
+type = internal/network
+interface-type = wired
+interval = 2
+format-connected = <label-connected>
+format-connected-background = ${colors.bg-alt}
+format-connected-underline  = ${colors.cyan}
+format-connected-padding    = 2
+label-connected = "%{F#05d9e8}%{F-}%downspeed:6% %{F#ff2a6d}%{F-}%upspeed:6%"
+format-disconnected = <label-disconnected>
+format-disconnected-background = ${colors.bg-alt}
+format-disconnected-underline  = ${colors.dim}
+format-disconnected-padding    = 2
+label-disconnected = "%{F#3f3159}NET//OFFLINE%{F-}"
+
+[module/cpu]
+type = internal/cpu
+interval = 1
+format = <label> <ramp-load>
+format-prefix = "%{F#ff2a6d}CPU%{F-}%{F#3f3159}//%{F-}"
+format-background = ${colors.bg-alt}
+format-underline  = ${colors.magenta}
+format-padding    = 2
+label = %percentage:2%%
+ramp-load-0 = ▁
+ramp-load-0-foreground = #05d9e8
+ramp-load-1 = ▂
+ramp-load-1-foreground = #05d9e8
+ramp-load-2 = ▃
+ramp-load-2-foreground = #05d9e8
+ramp-load-3 = ▄
+ramp-load-3-foreground = #b026ff
+ramp-load-4 = ▅
+ramp-load-4-foreground = #b026ff
+ramp-load-5 = ▆
+ramp-load-5-foreground = #ff2a6d
+ramp-load-6 = ▇
+ramp-load-6-foreground = #ff2a6d
+ramp-load-7 = █
+ramp-load-7-foreground = #f9f002
+
+[module/memory]
+type = internal/memory
+interval = 2
+format = <label> <ramp-used>
+format-prefix = "%{F#b026ff}RAM%{F-}%{F#3f3159}//%{F-}"
+format-background = ${colors.bg-alt}
+format-underline  = ${colors.purple}
+format-padding    = 2
+label = %percentage_used:2%%
+ramp-used-0 = ▁
+ramp-used-0-foreground = #05d9e8
+ramp-used-1 = ▂
+ramp-used-1-foreground = #05d9e8
+ramp-used-2 = ▃
+ramp-used-2-foreground = #05d9e8
+ramp-used-3 = ▄
+ramp-used-3-foreground = #b026ff
+ramp-used-4 = ▅
+ramp-used-4-foreground = #b026ff
+ramp-used-5 = ▆
+ramp-used-5-foreground = #ff2a6d
+ramp-used-6 = ▇
+ramp-used-6-foreground = #ff2a6d
+ramp-used-7 = █
+ramp-used-7-foreground = #f9f002
+
+; tiempo encendido, en corto: 3h 25m
+[module/uptime]
+type = custom/script
+interval = 60
+exec = uptime -p | sed -e 's/up //' -e 's/ weeks\?/w/' -e 's/ days\?/d/' -e 's/ hours\?/h/' -e 's/ minutes\?/m/' -e 's/,//g'
+format-prefix = "%{F#39ff14}UP%{F-}%{F#3f3159}//%{F-}"
+format-background = ${colors.bg-alt}
+format-underline  = ${colors.green}
+format-padding    = 2
+
+; bloque amarillo neon
+[module/date]
+type = internal/date
+interval = 1
+date = %d.%m.%y
+date-alt = %A %d %B %Y
+time = %H:%M
+time-alt = %H:%M:%S
+format-prefix = "%{F#ff2a6d}%{F-} "
+format-background = ${colors.yellow}
+format-foreground = ${colors.black}
+format-padding    = 2
+label = %date% %{F#ff2a6d}//%{F-} %time%
+
+[module/powermenu]
+type = custom/menu
+expand-right = false
+format-spacing = 0
+
+label-open = 
+label-open-foreground = ${colors.black}
+label-open-background = ${colors.magenta}
+label-open-padding    = 2
+label-close =  ABORT
+label-close-foreground = ${colors.fg-alt}
+label-close-background = ${colors.bg-hi}
+label-close-padding    = 2
+label-separator =
+
+menu-0-0 =  REBOOT
+menu-0-0-exec = #powermenu.open.1
+menu-0-0-foreground = ${colors.cyan}
+menu-0-0-background = ${colors.bg-alt}
+menu-0-0-padding = 2
+menu-0-1 =  SHUTDOWN
+menu-0-1-exec = #powermenu.open.2
+menu-0-1-foreground = ${colors.magenta}
+menu-0-1-background = ${colors.bg-alt}
+menu-0-1-padding = 2
+menu-0-2 =  LOGOUT
+menu-0-2-exec = bspc quit
+menu-0-2-foreground = ${colors.yellow}
+menu-0-2-background = ${colors.bg-alt}
+menu-0-2-padding = 2
+
+menu-1-0 = CONFIRM_REBOOT [Y]
+menu-1-0-exec = systemctl reboot
+menu-1-0-foreground = ${colors.black}
+menu-1-0-background = ${colors.magenta}
+menu-1-0-padding = 2
+menu-2-0 = CONFIRM_SHUTDOWN [Y]
+menu-2-0-exec = systemctl poweroff
+menu-2-0-foreground = ${colors.black}
+menu-2-0-background = ${colors.magenta}
+menu-2-0-padding = 2
+
+;==========================================================
+[settings]
+screenchange-reload = true
+
+[global/wm]
+margin-top = 0
+margin-bottom = 0
+
+; vim:ft=dosini
