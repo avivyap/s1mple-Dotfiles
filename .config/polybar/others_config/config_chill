@@ -1,0 +1,393 @@
+;==========================================================
+;
+;   ██████╗  ██████╗ ██╗  ██╗   ██╗██████╗  █████╗ ██████╗
+;   ██╔══██╗██╔═══██╗██║  ╚██╗ ██╔╝██╔══██╗██╔══██╗██╔══██╗
+;   ██████╔╝██║   ██║██║   ╚████╔╝ ██████╔╝███████║██████╔╝
+;   ██╔═══╝ ██║   ██║██║    ╚██╔╝  ██╔══██╗██╔══██║██╔══██╗
+;   ██║     ╚██████╔╝███████╗██║   ██████╔╝██║  ██║██║  ██║
+;   ╚═╝      ╚═════╝ ╚══════╝╚═╝   ╚═════╝ ╚═╝  ╚═╝╚═╝  ╚═╝
+;
+;   bspwm · Hack Nerd Font · https://github.com/polybar/polybar
+;
+;==========================================================
+
+[colors]
+background = #e62f343f
+bg-alt     = #383c4a
+bg-dark    = #262a33
+foreground = #dfdfdf
+fg-alt     = #7c818c
+dim        = #4b5162
+primary    = #ffb52a
+secondary  = #e60053
+alert      = #bd2c40
+green      = #4be349
+blue       = #5294e2
+cyan       = #3ec9e0
+purple     = #b37feb
+yellow     = #ffd75f
+pink       = #ff6fb5
+dark       = #2f343f
+
+;==========================================================
+[bar/parrot]
+;monitor = ${env:MONITOR:HDMI-1}
+width    = 100%
+height   = 32
+offset-x = 0
+offset-y = 0
+radius   = 0
+fixed-center = true
+
+background = ${colors.background}
+foreground = ${colors.foreground}
+
+; grosor de las rayitas de color bajo cada bloque
+line-size  = 2
+line-color = ${colors.primary}
+
+border-size  = 0
+border-color = #00000000
+
+; sin margenes ni separadores: los bloques van pegados
+padding-left  = 0
+padding-right = 0
+module-margin-left  = 0
+module-margin-right = 0
+
+; 1 = texto · 2 = iconos de escritorios (mas grandes)
+font-0 = Hack Nerd Font:size=10;3
+font-1 = Hack Nerd Font Mono:size=15;4
+
+modules-left   = logo bspwm xwindow
+modules-center = hackthebox ethernet
+modules-right  = filesystem cpu memory date powermenu
+
+tray-position   = right
+tray-padding    = 3
+tray-background = ${colors.bg-alt}
+
+; necesario en bspwm para que no tape las ventanas a pantalla completa
+wm-restack = bspwm
+enable-ipc = true
+
+cursor-click  = pointer
+cursor-scroll = ns-resize
+
+;==========================================================
+;  IZQUIERDA
+;==========================================================
+[module/logo]
+type = custom/text
+content = "%{T2}%{T-}"
+content-foreground = #ffffff
+content-background = ${colors.secondary}
+content-padding    = 2
+; clic: lanzador de apps (cambialo si no usas rofi)
+click-left = rofi -show drun &
+
+;----------------------------------------------------------
+;  ESPACIOS DE TRABAJO
+;  Siempre se ven los 9 escritorios en su sitio:
+;   - con apps / activo -> icono a color
+;   - vacio             -> su numero en gris (el mismo que Win+num)
+;  Funciona tanto si en tu bspwmrc se llaman 1..9 como I..IX
+;----------------------------------------------------------
+[module/bspwm]
+type = internal/bspwm
+pin-workspaces = true
+enable-click   = true
+enable-scroll  = true
+reverse-scroll = false
+; exacto, para que "I" no coincida con "II"
+fuzzy-match    = false
+
+ws-icon-0 = 1;%{F#4be349}%{F-}
+ws-icon-1 = I;%{F#4be349}%{F-}
+ws-icon-2 = 2;%{F#ffb52a}%{F-}
+ws-icon-3 = II;%{F#ffb52a}%{F-}
+ws-icon-4 = 3;%{F#5294e2}%{F-}
+ws-icon-5 = III;%{F#5294e2}%{F-}
+ws-icon-6 = 4;%{F#ffd75f}%{F-}
+ws-icon-7 = IV;%{F#ffd75f}%{F-}
+ws-icon-8 = 5;%{F#e60053}%{F-}
+ws-icon-9 = V;%{F#e60053}%{F-}
+ws-icon-10 = 6;%{F#b37feb}%{F-}
+ws-icon-11 = VI;%{F#b37feb}%{F-}
+ws-icon-12 = 7;%{F#3ec9e0}%{F-}
+ws-icon-13 = VII;%{F#3ec9e0}%{F-}
+ws-icon-14 = 8;%{F#ff6fb5}%{F-}
+ws-icon-15 = VIII;%{F#ff6fb5}%{F-}
+ws-icon-16 = 9;%{F#7c818c}%{F-}
+ws-icon-17 = IX;%{F#7c818c}%{F-}
+ws-icon-18 = 10;%{F#5294e2}%{F-}
+ws-icon-19 = X;%{F#5294e2}%{F-}
+ws-icon-default = 
+
+format = <label-state> <label-mode>
+format-background = ${colors.bg-alt}
+format-padding    = 1
+
+; activo: fondo oscuro + raya naranja debajo
+label-focused            = %icon%
+label-focused-font       = 2
+label-focused-background = ${colors.bg-dark}
+label-focused-underline  = ${colors.primary}
+label-focused-padding    = 2
+
+; con apps abiertas: icono a color
+label-occupied            = %icon%
+label-occupied-font       = 2
+label-occupied-foreground = ${colors.foreground}
+label-occupied-padding = 2
+
+; urgente: fondo rojo
+label-urgent            = %icon%
+label-urgent-font       = 2
+label-urgent-background = ${colors.alert}
+label-urgent-padding    = 2
+
+; vacios: numero gris, asi nada se mueve de sitio
+label-empty            = %index%
+label-empty-font       = 2
+label-empty-foreground = ${colors.dim}
+label-empty-padding    = 2
+
+; activo en otro monitor
+label-dimmed-focused-background = ${colors.bg-dark}
+
+; modos de bspwm
+label-monocle    = " %{F#ffb52a}M%{F-} "
+label-fullscreen = " %{F#ffb52a}F%{F-} "
+label-floating   = " %{F#3ec9e0}~%{F-} "
+label-locked     = " %{F#bd2c40}L%{F-} "
+label-sticky     = " %{F#b37feb}S%{F-} "
+label-tiled      =
+
+;----------------------------------------------------------
+[module/xwindow]
+type = internal/xwindow
+format-padding = 2
+format-foreground = ${colors.fg-alt}
+label = %title:0:45:...%
+label-empty =
+
+;==========================================================
+;  CENTRO (tus scripts)
+;==========================================================
+[module/hackthebox]
+type = custom/script
+interval = 2
+exec = /home/avivyap/.config/bin/ip_hackthebox.sh
+format-background = ${colors.bg-dark}
+format-underline  = ${colors.green}
+format-padding    = 2
+
+[module/ethernet]
+type = custom/script
+interval = 2
+exec = /home/avivyap/.config/bin/ethernet.sh
+format-background = ${colors.bg-dark}
+format-underline  = ${colors.blue}
+format-padding    = 2
+
+[module/whoami]
+type = custom/script
+interval = 60
+exec = /home/avivyap/.config/bin/usuario.sh
+format-background = ${colors.bg-dark}
+format-underline  = ${colors.purple}
+format-padding    = 2
+
+;==========================================================
+;  DERECHA
+;==========================================================
+[module/filesystem]
+type = internal/fs
+interval = 25
+mount-0 = /
+format-mounted = <label-mounted>
+format-mounted-prefix = " "
+format-mounted-prefix-foreground = ${colors.cyan}
+format-mounted-background = ${colors.bg-alt}
+format-mounted-underline  = ${colors.cyan}
+format-mounted-padding    = 2
+label-mounted = %percentage_used%%
+label-unmounted = %mountpoint% no montado
+label-unmounted-foreground = ${colors.fg-alt}
+
+[module/cpu]
+type = internal/cpu
+interval = 2
+format-prefix = " "
+format-prefix-foreground = ${colors.green}
+format-background = ${colors.bg-alt}
+format-underline  = ${colors.green}
+format-padding    = 2
+label = %percentage:2%%
+; por encima del 85 % se pone en rojo
+warn-percentage = 85
+format-warn = <label-warn>
+format-warn-prefix = " "
+format-warn-prefix-foreground = ${colors.alert}
+format-warn-background = ${colors.bg-alt}
+format-warn-underline  = ${colors.alert}
+format-warn-padding    = 2
+label-warn = %percentage:2%%
+
+[module/memory]
+type = internal/memory
+interval = 2
+format-prefix = " "
+format-prefix-foreground = ${colors.pink}
+format-background = ${colors.bg-alt}
+format-underline  = ${colors.pink}
+format-padding    = 2
+label = %gb_used%
+warn-percentage = 90
+format-warn = <label-warn>
+format-warn-prefix = " "
+format-warn-prefix-foreground = ${colors.alert}
+format-warn-background = ${colors.bg-alt}
+format-warn-underline  = ${colors.alert}
+format-warn-padding    = 2
+label-warn = %gb_used%
+
+[module/date]
+type = internal/date
+interval = 1
+; clic: alterna entre formato corto y largo
+date = %a %d %b
+date-alt = %A %d de %B de %Y
+time = %H:%M
+time-alt = %H:%M:%S
+format-prefix = " "
+format-background = ${colors.primary}
+format-foreground = ${colors.dark}
+format-padding    = 2
+label = %date%  %time%
+
+[module/powermenu]
+type = custom/menu
+expand-right = false
+format-spacing = 0
+
+label-open = 
+label-open-foreground = #ffffff
+label-open-background = ${colors.secondary}
+label-open-padding    = 2
+label-close =  cancelar
+label-close-background = ${colors.bg-dark}
+label-close-foreground = ${colors.fg-alt}
+label-close-padding    = 2
+label-separator =
+
+menu-0-0 =  reiniciar
+menu-0-0-exec = #powermenu.open.1
+menu-0-0-background = ${colors.bg-alt}
+menu-0-0-padding = 2
+menu-0-1 =  apagar
+menu-0-1-exec = #powermenu.open.2
+menu-0-1-background = ${colors.bg-alt}
+menu-0-1-padding = 2
+menu-0-2 =  salir
+menu-0-2-exec = bspc quit
+menu-0-2-background = ${colors.bg-alt}
+menu-0-2-padding = 2
+
+menu-1-0 =  seguro? reiniciar
+menu-1-0-exec = systemctl reboot
+menu-1-0-background = ${colors.alert}
+menu-1-0-padding = 2
+menu-2-0 =  seguro? apagar
+menu-2-0-exec = systemctl poweroff
+menu-2-0-background = ${colors.alert}
+menu-2-0-padding = 2
+
+;==========================================================
+;  OPCIONALES (anadelos a modules-* si los quieres)
+;==========================================================
+[module/pulseaudio]
+type = internal/pulseaudio
+format-volume = <label-volume>
+format-volume-prefix = " "
+format-volume-prefix-foreground = ${colors.yellow}
+format-volume-background = ${colors.bg-alt}
+format-volume-underline  = ${colors.yellow}
+format-volume-padding    = 2
+label-volume = %percentage%%
+format-muted = <label-muted>
+format-muted-background = ${colors.bg-alt}
+format-muted-padding    = 2
+label-muted =  mute
+label-muted-foreground = ${colors.fg-alt}
+
+[module/wlan]
+type = internal/network
+interface-type = wireless
+interval = 3.0
+format-connected = <label-connected>
+format-connected-background = ${colors.bg-dark}
+format-connected-underline  = ${colors.green}
+format-connected-padding    = 2
+label-connected = %{F#4be349}%{F-} %essid%
+format-disconnected = <label-disconnected>
+format-disconnected-padding = 2
+label-disconnected = %{F#bd2c40}%{F-} desconectado
+
+[module/xkeyboard]
+type = internal/xkeyboard
+blacklist-0 = num lock
+format-prefix = " "
+format-prefix-foreground = ${colors.purple}
+format-background = ${colors.bg-alt}
+format-underline  = ${colors.purple}
+format-padding    = 2
+label-layout = %layout%
+label-indicator-on = %name%
+label-indicator-on-foreground = ${colors.primary}
+
+[module/battery]
+type = internal/battery
+battery = BAT0
+adapter = AC
+full-at = 99
+format-charging = <animation-charging> <label-charging>
+format-charging-background = ${colors.bg-alt}
+format-charging-underline  = ${colors.green}
+format-charging-padding    = 2
+format-discharging = <ramp-capacity> <label-discharging>
+format-discharging-background = ${colors.bg-alt}
+format-discharging-underline  = ${colors.yellow}
+format-discharging-padding    = 2
+format-full-prefix = " "
+format-full-prefix-foreground = ${colors.green}
+format-full-background = ${colors.bg-alt}
+format-full-padding    = 2
+label-charging = %percentage%%
+label-discharging = %percentage%%
+label-full = %percentage%%
+ramp-capacity-0 = 
+ramp-capacity-0-foreground = ${colors.alert}
+ramp-capacity-1 = 
+ramp-capacity-1-foreground = ${colors.primary}
+ramp-capacity-2 = 
+ramp-capacity-3 = 
+ramp-capacity-4 = 
+animation-charging-0 = 
+animation-charging-1 = 
+animation-charging-2 = 
+animation-charging-3 = 
+animation-charging-4 = 
+animation-charging-foreground = ${colors.green}
+animation-charging-framerate = 750
+
+;==========================================================
+[settings]
+screenchange-reload = true
+
+[global/wm]
+margin-top = 0
+margin-bottom = 0
+
+; vim:ft=dosini

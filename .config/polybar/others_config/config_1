@@ -1,0 +1,221 @@
+;==========================================================
+;  Polybar · bspwm · Hack Nerd Font · estilo "islas" HTB
+;==========================================================
+
+[colors]
+background = #00000000
+pill       = #161b22
+foreground = #e6edf3
+dim        = #3d4554
+lime       = #9fef00
+cyan       = #00d4ff
+alert      = #ff3e6c
+
+;==========================================================
+[bar/parrot]
+width    = 98%
+height   = 30
+offset-x = 1%
+offset-y = 8
+radius   = 0
+fixed-center = true
+
+; fondo transparente: solo se ven las pildoras (necesita picom)
+background = ${colors.background}
+foreground = ${colors.foreground}
+
+line-size  = 3
+line-color = ${colors.lime}
+
+border-size = 0
+padding-left  = 0
+padding-right = 0
+module-margin-left  = 0
+module-margin-right = 1
+
+; 1 = texto, 2 = iconos de escritorios, 3 = extremos redondeados de las pildoras
+font-0 = Hack Nerd Font:size=10;3
+font-1 = Hack Nerd Font Mono:size=14;3
+; si los extremos redondos no encajan con la altura, toca este pixelsize/offset
+font-2 = Hack Nerd Font Mono:pixelsize=26;3
+
+modules-left   = logo bspwm
+modules-center = hackthebox ethernet
+modules-right  = cpu memory date powermenu
+
+tray-position   = right
+tray-padding    = 3
+tray-background = ${colors.pill}
+
+wm-restack = bspwm
+override-redirect = false
+enable-ipc = true
+
+cursor-click  = pointer
+cursor-scroll = ns-resize
+
+;==========================================================
+[module/logo]
+type = custom/text
+content = "%{F#161b22}%{T3}%{T-}%{B#161b22}%{F-} %{F#9fef00}%{F-} %{B-}%{F#161b22}%{T3}%{T-}%{F-}"
+; clic izquierdo abre el lanzador (cambialo si no usas rofi)
+click-left = rofi -show drun &
+
+;==========================================================
+;  ESPACIOS DE TRABAJO
+;  Los nombres (1..10) tienen que coincidir con tu bspwmrc:
+;  bspc query -D --names
+;==========================================================
+[module/bspwm]
+type = internal/bspwm
+pin-workspaces = true
+enable-click   = true
+enable-scroll  = true
+fuzzy-match    = true
+
+ws-icon-0 = 1;
+ws-icon-1 = 2;
+ws-icon-2 = 3;
+ws-icon-3 = 4;
+ws-icon-4 = 5;
+ws-icon-5 = 6;
+ws-icon-6 = 7;
+ws-icon-7 = 8;
+ws-icon-8 = 9;
+ws-icon-9 = 10;
+ws-icon-default = 
+
+format = "%{F#161b22}%{T3}%{T-}%{B#161b22}%{F-}<label-state>%{B-}%{F#161b22}%{T3}%{T-}%{F-}"
+
+; activo: verde neon + barra inferior
+label-focused            = %icon%
+label-focused-font       = 2
+label-focused-foreground = ${colors.lime}
+label-focused-underline  = ${colors.lime}
+label-focused-padding    = 1
+
+; con ventanas
+label-occupied            = %icon%
+label-occupied-font       = 2
+label-occupied-foreground = ${colors.cyan}
+label-occupied-padding    = 1
+
+; vacio
+label-empty            = %icon%
+label-empty-font       = 2
+label-empty-foreground = ${colors.dim}
+label-empty-padding    = 1
+
+; urgente
+label-urgent            = %icon%
+label-urgent-font       = 2
+label-urgent-foreground = ${colors.alert}
+label-urgent-underline  = ${colors.alert}
+label-urgent-padding    = 1
+
+label-dimmed-focused-foreground = ${colors.foreground}
+
+;==========================================================
+;  TUS SCRIPTS (cada uno en su pildora)
+;==========================================================
+[module/hackthebox]
+type = custom/script
+interval = 2
+exec = /home/avivyap/.config/bin/ip_hackthebox.sh
+format = <label>
+label = "%{F#161b22}%{T3}%{T-}%{B#161b22}%{F-} %output% %{B-}%{F#161b22}%{T3}%{T-}%{F-}"
+
+[module/ethernet]
+type = custom/script
+interval = 2
+exec = /home/avivyap/.config/bin/ethernet.sh
+format = <label>
+label = "%{F#161b22}%{T3}%{T-}%{B#161b22}%{F-} %output% %{B-}%{F#161b22}%{T3}%{T-}%{F-}"
+
+[module/whoami]
+type = custom/script
+interval = 60
+exec = /home/avivyap/.config/bin/usuario.sh
+format = <label>
+label = "%{F#161b22}%{T3}%{T-}%{B#161b22}%{F-} %output% %{B-}%{F#161b22}%{T3}%{T-}%{F-}"
+
+;==========================================================
+;  SISTEMA
+;==========================================================
+[module/cpu]
+type = internal/cpu
+interval = 2
+label = "%{F#161b22}%{T3}%{T-}%{B#161b22}%{F-} %{F#9fef00}%{F-} %percentage:2%% %{B-}%{F#161b22}%{T3}%{T-}%{F-}"
+warn-percentage = 85
+format-warn = <label-warn>
+label-warn = "%{F#161b22}%{T3}%{T-}%{B#161b22}%{F-} %{F#ff3e6c}%{F-} %{F#ff3e6c}%percentage:2%%%{F-} %{B-}%{F#161b22}%{T3}%{T-}%{F-}"
+
+[module/memory]
+type = internal/memory
+interval = 2
+label = "%{F#161b22}%{T3}%{T-}%{B#161b22}%{F-} %{F#9fef00}%{F-} %percentage_used:2%% %{B-}%{F#161b22}%{T3}%{T-}%{F-}"
+warn-percentage = 90
+format-warn = <label-warn>
+label-warn = "%{F#161b22}%{T3}%{T-}%{B#161b22}%{F-} %{F#ff3e6c}%{F-} %{F#ff3e6c}%percentage_used:2%%%{F-} %{B-}%{F#161b22}%{T3}%{T-}%{F-}"
+
+[module/date]
+type = internal/date
+interval = 1
+date = %d/%m
+date-alt = %A %d %B
+time = %H:%M
+time-alt = %H:%M:%S
+label = "%{F#161b22}%{T3}%{T-}%{B#161b22}%{F-} %{F#00d4ff}%{F-} %date% %{F#3d4554}|%{F-} %time% %{B-}%{F#161b22}%{T3}%{T-}%{F-}"
+
+[module/powermenu]
+type = custom/menu
+expand-right = false
+format-spacing = 1
+
+label-open = "%{F#161b22}%{T3}%{T-}%{B#161b22}%{F-} %{F#ff3e6c}%{F-} %{B-}%{F#161b22}%{T3}%{T-}%{F-}"
+label-close = "%{F#161b22}%{T3}%{T-}%{B#161b22}%{F-} %{F#3d4554}%{F-} cancelar %{B-}%{F#161b22}%{T3}%{T-}%{F-}"
+label-separator = " "
+
+menu-0-0 = "%{F#161b22}%{T3}%{T-}%{B#161b22}%{F-} %{F#00d4ff}%{F-} reiniciar %{B-}%{F#161b22}%{T3}%{T-}%{F-}"
+menu-0-0-exec = #powermenu.open.1
+menu-0-1 = "%{F#161b22}%{T3}%{T-}%{B#161b22}%{F-} %{F#ff3e6c}%{F-} apagar %{B-}%{F#161b22}%{T3}%{T-}%{F-}"
+menu-0-1-exec = #powermenu.open.2
+menu-0-2 = "%{F#161b22}%{T3}%{T-}%{B#161b22}%{F-} %{F#9fef00}%{F-} salir %{B-}%{F#161b22}%{T3}%{T-}%{F-}"
+menu-0-2-exec = bspc quit
+
+menu-1-0 = "%{F#161b22}%{T3}%{T-}%{B#161b22}%{F-} %{F#ff3e6c}%{F-} seguro? %{B-}%{F#161b22}%{T3}%{T-}%{F-}"
+menu-1-0-exec = systemctl reboot
+menu-2-0 = "%{F#161b22}%{T3}%{T-}%{B#161b22}%{F-} %{F#ff3e6c}%{F-} seguro? %{B-}%{F#161b22}%{T3}%{T-}%{F-}"
+menu-2-0-exec = systemctl poweroff
+
+;==========================================================
+;  OPCIONALES (anadelos a modules-* si los quieres)
+;==========================================================
+[module/xwindow]
+type = internal/xwindow
+label = "%{F#161b22}%{T3}%{T-}%{B#161b22}%{F-} %title:0:35:...% %{B-}%{F#161b22}%{T3}%{T-}%{F-}"
+label-empty = ""
+
+[module/pulseaudio]
+type = internal/pulseaudio
+format-volume = <label-volume>
+label-volume = "%{F#161b22}%{T3}%{T-}%{B#161b22}%{F-} %{F#9fef00}%{F-} %percentage%% %{B-}%{F#161b22}%{T3}%{T-}%{F-}"
+label-muted = "%{F#161b22}%{T3}%{T-}%{B#161b22}%{F-} %{F#ff3e6c}%{F-} mute %{B-}%{F#161b22}%{T3}%{T-}%{F-}"
+
+[module/wlan]
+type = internal/network
+interface = wlan0
+interval = 3.0
+label-connected = "%{F#161b22}%{T3}%{T-}%{B#161b22}%{F-} %{F#9fef00}%{F-} %essid% %{B-}%{F#161b22}%{T3}%{T-}%{F-}"
+format-disconnected = <label-disconnected>
+label-disconnected = "%{F#161b22}%{T3}%{T-}%{B#161b22}%{F-} %{F#ff3e6c}%{F-} off %{B-}%{F#161b22}%{T3}%{T-}%{F-}"
+
+;==========================================================
+[settings]
+screenchange-reload = true
+
+[global/wm]
+margin-top = 0
+margin-bottom = 0
+
+; vim:ft=dosini

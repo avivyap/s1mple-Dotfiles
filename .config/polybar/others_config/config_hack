@@ -1,0 +1,256 @@
+;==========================================================
+;   ___  ___  _    _   _ ___  ___  ___
+;  | _ \/ _ \| |  | | | | _ )/ _ \| _ \    h4ck th3 pl4n3t
+;  |  _/ (_) | |__| |_| | _ \ (_| |   /    bspwm + Hack Nerd Font
+;  |_|  \___/|____|\__, |___/\__,_|_|_\
+;                  |___/
+;==========================================================
+
+[colors]
+background = #ee050805
+foreground = #d0d0d0
+green      = #00ff41
+green-dark = #0d2b14
+green-dim  = #1f4d2b
+dim        = #3a4a3e
+red        = #ff0055
+cyan       = #00e5ff
+
+;==========================================================
+[bar/parrot]
+width    = 100%
+height   = 28
+offset-x = 0
+offset-y = 0
+radius   = 0
+fixed-center = true
+
+background = ${colors.background}
+foreground = ${colors.foreground}
+
+; linea verde neon debajo de toda la barra
+border-bottom-size  = 2
+border-bottom-color = ${colors.green}
+
+line-size  = 2
+line-color = ${colors.green}
+
+padding-left  = 1
+padding-right = 1
+module-margin-left  = 1
+module-margin-right = 1
+
+separator = "%{F#1f4d2b}│%{F-}"
+
+; todo en Mono para que parezca una terminal
+font-0 = Hack Nerd Font Mono:size=10;3
+font-1 = Hack Nerd Font Mono:size=14;4
+
+modules-left   = prompt cursor bspwm
+modules-center = hackthebox target ethernet
+modules-right  = netspeed cpu memory date powermenu
+
+tray-position   = right
+tray-padding    = 2
+tray-background = ${colors.background}
+
+wm-restack = bspwm
+enable-ipc = true
+
+cursor-click  = pointer
+cursor-scroll = ns-resize
+
+;==========================================================
+;  PROMPT  ->  ☠ avivyap@parrot:~#█
+;==========================================================
+[module/prompt]
+type = custom/text
+content = "%{F#00ff41}%{T2}󰚌%{T-}%{F-} %{F#00ff41}avivyap%{F#ff0055}@%{F#00ff41}parrot%{F#d0d0d0}:%{F#00e5ff}~%{F#ff0055}#%{F-}"
+click-left = rofi -show drun &
+
+[module/cursor]
+type = custom/script
+tail = true
+exec = while true; do echo "%{F#00ff41}█%{F-}"; sleep 0.6; echo " "; sleep 0.6; done
+
+;==========================================================
+;  ESPACIOS DE TRABAJO
+;  Nombres 1..10 = los de tu bspwmrc (bspc query -D --names)
+;==========================================================
+[module/bspwm]
+type = internal/bspwm
+pin-workspaces = true
+enable-click   = true
+enable-scroll  = true
+fuzzy-match    = true
+
+ws-icon-0 = 1;
+ws-icon-1 = 2;
+ws-icon-2 = 3;
+ws-icon-3 = 4;
+ws-icon-4 = 5;
+ws-icon-5 = 6;
+ws-icon-6 = 7;
+ws-icon-7 = 8;
+ws-icon-8 = 9;
+ws-icon-9 = 10;
+ws-icon-default = 
+
+format = <label-state> <label-mode>
+
+; activo: celda seleccionada en verde, como en una terminal
+label-focused            = %icon%
+label-focused-font       = 2
+label-focused-foreground = ${colors.green}
+label-focused-background = ${colors.green-dark}
+label-focused-underline  = ${colors.green}
+label-focused-padding    = 2
+
+; con apps abiertas
+label-occupied            = %icon%
+label-occupied-font       = 2
+label-occupied-foreground = ${colors.foreground}
+label-occupied-padding    = 2
+
+; vacios
+label-empty            = %icon%
+label-empty-font       = 2
+label-empty-foreground = ${colors.dim}
+label-empty-padding    = 2
+
+; urgente: fondo rojo
+label-urgent            = %icon%
+label-urgent-font       = 2
+label-urgent-foreground = #000000
+label-urgent-background = ${colors.red}
+label-urgent-padding    = 2
+
+label-monocle    = "%{F#1f4d2b}[%{F-}M%{F#1f4d2b}]%{F-}"
+label-fullscreen = "%{F#1f4d2b}[%{F-}F%{F#1f4d2b}]%{F-}"
+label-floating   = "%{F#1f4d2b}[%{F-}~%{F#1f4d2b}]%{F-}"
+label-tiled      = ""
+
+;==========================================================
+;  HACKING
+;==========================================================
+[module/hackthebox]
+type = custom/script
+interval = 2
+exec = /home/avivyap/.config/bin/ip_hackthebox.sh
+format-prefix = "%{F#1f4d2b}[%{F#00ff41}VPN%{F#1f4d2b}]%{F-} "
+
+; IP de la maquina victima. Se fija con 'settarget' (ver abajo)
+[module/target]
+type = custom/script
+interval = 2
+exec = t=$(cat /home/avivyap/.config/bin/target 2>/dev/null); if [ -n "$t" ]; then echo "%{F#ff0055}%{F-} %{F#ff0055}$t%{F-}"; else echo "%{F#3a4a3e} no target%{F-}"; fi
+
+[module/ethernet]
+type = custom/script
+interval = 2
+exec = /home/avivyap/.config/bin/ethernet.sh
+format-prefix = "%{F#1f4d2b}[%{F#00ff41}ETH%{F#1f4d2b}]%{F-} "
+
+[module/whoami]
+type = custom/script
+interval = 60
+exec = /home/avivyap/.config/bin/usuario.sh
+
+;==========================================================
+;  SISTEMA
+;==========================================================
+[module/netspeed]
+type = internal/network
+interface-type = wired
+interval = 2
+label-connected = "%{F#00ff41}%{F-}%upspeed:7% %{F#00e5ff}%{F-}%downspeed:7%"
+format-disconnected = <label-disconnected>
+label-disconnected = "%{F#3a4a3e}offline%{F-}"
+
+[module/cpu]
+type = internal/cpu
+interval = 1
+format = <label> <ramp-load>
+format-prefix = "%{F#00ff41}CPU%{F-} "
+label = %percentage:2%%
+ramp-load-0 = ▁
+ramp-load-0-foreground = #00ff41
+ramp-load-1 = ▂
+ramp-load-1-foreground = #00ff41
+ramp-load-2 = ▃
+ramp-load-2-foreground = #00ff41
+ramp-load-3 = ▄
+ramp-load-3-foreground = #00ff41
+ramp-load-4 = ▅
+ramp-load-4-foreground = #c6ff00
+ramp-load-5 = ▆
+ramp-load-5-foreground = #ffd000
+ramp-load-6 = ▇
+ramp-load-6-foreground = #ff7a00
+ramp-load-7 = █
+ramp-load-7-foreground = #ff0055
+
+[module/memory]
+type = internal/memory
+interval = 2
+format = <label> <ramp-used>
+format-prefix = "%{F#00ff41}RAM%{F-} "
+label = %percentage_used:2%%
+ramp-used-0 = ▁
+ramp-used-0-foreground = #00ff41
+ramp-used-1 = ▂
+ramp-used-1-foreground = #00ff41
+ramp-used-2 = ▃
+ramp-used-2-foreground = #00ff41
+ramp-used-3 = ▄
+ramp-used-3-foreground = #00ff41
+ramp-used-4 = ▅
+ramp-used-4-foreground = #c6ff00
+ramp-used-5 = ▆
+ramp-used-5-foreground = #ffd000
+ramp-used-6 = ▇
+ramp-used-6-foreground = #ff7a00
+ramp-used-7 = █
+ramp-used-7-foreground = #ff0055
+
+[module/date]
+type = internal/date
+interval = 1
+; clic: alterna hora / fecha completa
+date =
+date-alt = "%Y-%m-%d "
+time = %H:%M:%S
+time-alt = %H:%M:%S
+format-prefix = "%{F#00ff41}%{F-} "
+label = %date%%time%
+
+[module/powermenu]
+type = custom/menu
+expand-right = false
+format-spacing = 1
+
+label-open = "%{F#ff0055}%{F-}"
+label-close = "%{F#1f4d2b}[%{F-}%{F#3a4a3e} abort%{F-}%{F#1f4d2b}]%{F-}"
+label-separator = " "
+
+menu-0-0 = "%{F#1f4d2b}[%{F-}%{F#00e5ff}reboot%{F-}%{F#1f4d2b}]%{F-}"
+menu-0-0-exec = #powermenu.open.1
+menu-0-1 = "%{F#1f4d2b}[%{F-}%{F#ff0055}poweroff%{F-}%{F#1f4d2b}]%{F-}"
+menu-0-1-exec = #powermenu.open.2
+menu-0-2 = "%{F#1f4d2b}[%{F-}%{F#00ff41}logout%{F-}%{F#1f4d2b}]%{F-}"
+menu-0-2-exec = bspc quit
+
+menu-1-0 = "%{F#1f4d2b}[%{F-}%{F#ff0055}sudo reboot? [y]%{F-}%{F#1f4d2b}]%{F-}"
+menu-1-0-exec = systemctl reboot
+menu-2-0 = "%{F#1f4d2b}[%{F-}%{F#ff0055}sudo poweroff? [y]%{F-}%{F#1f4d2b}]%{F-}"
+menu-2-0-exec = systemctl poweroff
+
+;==========================================================
+[settings]
+screenchange-reload = true
+
+[global/wm]
+margin-top = 0
+margin-bottom = 0
+
+; vim:ft=dosini
